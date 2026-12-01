@@ -1,6 +1,7 @@
 import React from "react";
+import type { ProductLine } from "./ProductInfoCard";
 
-export function SOPrintView({ order, customer, displayMaterials, currentUser }: { order: any, customer: any, displayMaterials: any[], currentUser: any }) {
+export function SOPrintView({ order, customer, displayMaterials, currentUser, productLines }: { order: any, customer: any, displayMaterials: any[], currentUser: any, productLines: ProductLine[] }) {
   if (!order) return null;
   const createdBy = order.createdBy === "backend" ? (currentUser?.name || "Sales Staff") : (order.createdBy || "Sales Staff");
 
@@ -53,27 +54,16 @@ export function SOPrintView({ order, customer, displayMaterials, currentUser }: 
               </tr>
             </thead>
             <tbody>
-              {order.items?.length > 0 ? (
-                order.items.map((item: any, idx: number) => (
-                  <tr key={idx} className="border-b border-slate-100 hover:bg-slate-50 transition-colors">
-                    <td className="p-4 text-sm text-slate-500 font-mono">{idx + 1}</td>
-                    <td className="p-4 text-base font-medium text-slate-900">
-                      <div>{item.productDescription || order.description}</div>
-                      <div className="text-sm text-slate-500 font-normal mt-1">Part No: {item.productPartNumber || order.partNumber}</div>
-                    </td>
-                    <td className="p-4 text-base font-semibold text-right text-slate-900">{item.qty || order.quantity} {item.unit || order.unit}</td>
-                  </tr>
-                ))
-              ) : (
-                <tr className="border-b border-slate-100 hover:bg-slate-50 transition-colors">
-                  <td className="p-4 text-sm text-slate-500 font-mono">1</td>
+              {productLines.map((item, idx) => (
+                <tr key={item.id} className="border-b border-slate-100 hover:bg-slate-50 transition-colors">
+                  <td className="p-4 text-sm text-slate-500 font-mono">{idx + 1}</td>
                   <td className="p-4 text-base font-medium text-slate-900">
-                    <div>{order.description}</div>
-                    <div className="text-sm text-slate-500 font-normal mt-1">Part No: {order.partNumber}</div>
+                    <div>{item.productName}</div>
+                    <div className="text-sm text-slate-500 font-normal mt-1">Part No: {item.productCode}</div>
                   </td>
-                  <td className="p-4 text-base font-semibold text-right text-slate-900">{order.quantity} {order.unit}</td>
+                  <td className="p-4 text-base font-semibold text-right text-slate-900">{item.quantity} {item.unit}</td>
                 </tr>
-              )}
+              ))}
             </tbody>
           </table>
         </div>

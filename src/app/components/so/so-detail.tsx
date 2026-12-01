@@ -577,7 +577,7 @@ export function SODetail({ orderId, onNavigate, initialEditMode }: SODetailProps
       </div>
       </div>
       {previewPhoto && <ImagePreviewModal src={previewPhoto} onClose={() => setPreviewPhoto(null)} />}
-      <SOPrintView order={order} customer={customer} displayMaterials={displayMaterials} currentUser={currentUser} />
+      <SOPrintView order={order} customer={customer} displayMaterials={displayMaterials} currentUser={currentUser} productLines={productLines} />
 
       {/* ===== Delete SO Modal ===== */}
       {showDeleteModal && (
