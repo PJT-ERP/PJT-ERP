@@ -1,4 +1,4 @@
-import { render, screen, waitFor, cleanup, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, cleanup, fireEvent, within } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { MemoryRouter } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -113,6 +113,7 @@ vi.mock('../../../services/queries', () => {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.mocked(useSalesOrdersQuery).mockReturnValue({ data: [registeredOrder, customOrder] } as ReturnType<typeof useSalesOrdersQuery>);
   vi.mocked(useApp).mockReturnValue({
     salesOrders: [customOrder, registeredOrder],
     customers: [mockCustomer],
@@ -138,6 +139,29 @@ describe('SODetail Component', () => {
   it('renders invoice section', async () => {
     renderWithProviders(<SODetail orderId="SO-2026-002" onNavigate={onNavigate} />);
     await waitFor(() => expect(screen.getByText('Informasi Invoice')).toBeInTheDocument());
+  });
+
+  it('prints each product with its own description, part number, and quantity', () => {
+    const order = {
+      ...registeredOrder,
+      description: 'Bearing housing',
+      quantity: 6,
+      items: [
+        { id: 'housing', productName: 'Bearing housing', productPartNumber: 'PRD-189', quantity: 1, unit: 'PCS' },
+        { id: 'support', productName: 'Support', productPartNumber: 'PRD-193', quantity: 5, unit: 'PCS' },
+      ],
+    };
+    vi.mocked(useSalesOrdersQuery).mockReturnValue({ data: [order] } as ReturnType<typeof useSalesOrdersQuery>);
+
+    const { container } = renderWithProviders(<SODetail orderId={order.id} onNavigate={onNavigate} />);
+    const rows = container.querySelectorAll('.print-area tbody tr');
+    expect(rows).toHaveLength(2);
+    order.items.forEach((item, index) => {
+      const row = within(rows[index] as HTMLElement);
+      expect(row.getByText(item.productName)).toBeInTheDocument();
+      expect(row.getByText(`Part No: ${item.productPartNumber}`)).toBeInTheDocument();
+      expect(row.getByText(`${item.quantity} ${item.unit}`)).toBeInTheDocument();
+    });
   });
 
   it('shows Workflow Pipeline for both custom and registered orders', async () => {

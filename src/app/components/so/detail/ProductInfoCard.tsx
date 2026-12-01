@@ -3,7 +3,7 @@ import { SalesOrder, Customer } from "../../data/mockData";
 import { S, formatCurrency, InfoRow, InfoCard } from "./shared";
 import { Box, Calendar, Clock, FileText, Hash, Package, Receipt } from "lucide-react";
 
-interface ProductLine {
+export interface ProductLine {
   id: string;
   productCode: string;
   productName: string;
